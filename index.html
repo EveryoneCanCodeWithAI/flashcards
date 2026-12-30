@@ -1,0 +1,152 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' data:; object-src 'none'; base-uri 'none'">
+  <meta name="theme-color" content="#4f46e5">
+  <title>Learning Log Flashcards</title>
+  <link rel="icon" href="icon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <header class="top">
+    <h1><img src="icon.svg" alt="" width="28" height="28"> Learning Log</h1>
+    <nav id="tabs" aria-label="Sections">
+      <button type="button" data-tab="practice" aria-current="page">Practice</button>
+      <button type="button" data-tab="words">My words</button>
+      <button type="button" data-tab="data">Data</button>
+    </nav>
+  </header>
+
+  <main>
+    <p id="notice" class="notice" role="status" hidden></p>
+
+    <section id="view-welcome" class="panel center" hidden>
+      <h2>Learn the words you collect</h2>
+      <p>Choose your word list (Excel, CSV or a backup file). It is read on this device only and is never uploaded.</p>
+      <div class="stack">
+        <button type="button" class="primary pick-file">Choose word file</button>
+        <button type="button" id="try-sample">Try a sample deck</button>
+      </div>
+    </section>
+
+    <section id="view-home" hidden>
+      <ul class="stats">
+        <li><strong id="stat-due">0</strong><span>Due now</span></li>
+        <li><strong id="stat-new">0</strong><span>New</span></li>
+        <li><strong id="stat-learning">0</strong><span>Learning</span></li>
+        <li><strong id="stat-known">0</strong><span>Known</span></li>
+      </ul>
+      <form id="setup" class="panel">
+        <fieldset>
+          <legend>Card direction</legend>
+          <div class="segmented">
+            <label><input type="radio" name="direction" value="meaning" checked><span>Word → Meaning</span></label>
+            <label><input type="radio" name="direction" value="term"><span>Meaning → Word</span></label>
+            <label><input type="radio" name="direction" value="mixed"><span>Mixed</span></label>
+          </div>
+        </fieldset>
+        <fieldset>
+          <legend>Cards per session</legend>
+          <div class="segmented">
+            <label><input type="radio" name="size" value="10"><span>10</span></label>
+            <label><input type="radio" name="size" value="20" checked><span>20</span></label>
+            <label><input type="radio" name="size" value="50"><span>50</span></label>
+          </div>
+        </fieldset>
+        <label class="check"><input type="checkbox" name="hint" checked> Show an example sentence as a hint (Word → Meaning)</label>
+        <button type="submit" class="primary">Start practising</button>
+        <p id="caught-up" hidden>All caught up: nothing is due. <button type="button" id="practise-anyway" class="link">Practise anyway</button></p>
+        <p id="skipped" class="muted" hidden></p>
+      </form>
+    </section>
+
+    <section id="view-card" hidden>
+      <div class="session-bar">
+        <button type="button" id="back" aria-label="Previous card">← Back</button>
+        <span id="counter"></span>
+        <progress id="progress" max="1" value="0" aria-label="Session progress"></progress>
+        <button type="button" id="end-session" class="link">End</button>
+      </div>
+      <div class="flip" id="flip">
+        <article class="face front">
+          <p class="kicker" id="kicker"></p>
+          <p class="prompt" id="prompt"></p>
+          <p class="hint" id="hint"></p>
+          <button type="button" class="speak" data-speak>🔊 Listen</button>
+        </article>
+        <article class="face back" inert>
+          <p class="prompt" id="back-term"></p>
+          <p class="definition" id="back-definition"></p>
+          <p class="hint" id="back-example"></p>
+          <p class="muted" id="back-note"></p>
+          <p class="badge" id="back-ai">AI-suggested definition</p>
+          <button type="button" class="speak" data-speak>🔊 Listen</button>
+        </article>
+      </div>
+      <div id="options" class="options"></div>
+      <button type="button" id="dont-know" class="link wide">I don't know</button>
+      <div id="after" class="after" hidden>
+        <p id="feedback" aria-live="polite"></p>
+        <div class="row">
+          <button type="button" id="show-less">✓ I know it – show less</button>
+          <button type="button" id="show-more">↻ I guessed – show more</button>
+        </div>
+        <button type="button" id="next" class="primary wide">Next</button>
+      </div>
+      <p class="muted keys">Keys: 1–4 answer · Enter or → next · ← back · L show less · M show more · Esc end</p>
+    </section>
+
+    <section id="view-summary" class="panel center" hidden>
+      <h2>Session complete</h2>
+      <p id="score" class="score"></p>
+      <div id="missed-box">
+        <h3>Worth another look</h3>
+        <ul id="missed" class="word-list"></ul>
+      </div>
+      <div class="stack">
+        <button type="button" class="primary" id="again">Another round</button>
+        <button type="button" id="review">← Review cards</button>
+        <button type="button" id="home">Back to start</button>
+      </div>
+    </section>
+
+    <section id="view-words" hidden>
+      <div class="filters">
+        <input type="search" id="search" placeholder="Search words or meanings" aria-label="Search words">
+        <select id="filter" aria-label="Filter by status">
+          <option value="all">All</option>
+          <option value="new">New</option>
+          <option value="learning">Learning</option>
+          <option value="known">Known</option>
+        </select>
+      </div>
+      <p class="muted" id="word-count"></p>
+      <ul id="words" class="word-list"></ul>
+    </section>
+
+    <section id="view-data" class="panel" hidden>
+      <h2>Word file</h2>
+      <p id="deck-info" class="muted"></p>
+      <button type="button" class="primary pick-file">Choose word file</button>
+      <p class="muted">Excel (.xlsx, .xls, .ods), CSV/TSV, or a backup (.json). Columns: <b>Word/Phrase</b>, <b>Definition</b>; optional <b>Example</b>, <b>Wrong 1</b>…<b>Wrong 3</b>. Your progress is kept when you load an updated file.</p>
+      <h2>Backup and move to another device</h2>
+      <p class="muted">The backup contains your words and progress. Save it, then open it with “Choose word file” on your phone.</p>
+      <button type="button" id="export">Download backup</button>
+      <h2>Start over</h2>
+      <div class="row">
+        <button type="button" id="reset-progress">Reset progress</button>
+        <button type="button" id="remove-deck" class="danger">Remove words from this browser</button>
+      </div>
+    </section>
+
+    <input type="file" id="file" accept=".xlsx,.xls,.ods,.csv,.tsv,.json" hidden>
+  </main>
+
+  <script src="lib/xlsx.full.min.js"></script>
+  <script src="core.js"></script>
+  <script src="sample.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>
